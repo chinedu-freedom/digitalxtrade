@@ -13,10 +13,17 @@ function VerifyOtpContent() {
 
   const emailParam = searchParams.get('email') || '';
   const [email, setEmail] = useState(emailParam);
-  const [otp, setOtp] = useState(['', '', '', '']);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
-  const inputRefs = [useRef(null), useRef(null), useRef(null), useRef(null)];
+  const inputRefs = [
+    useRef(null),
+    useRef(null),
+    useRef(null),
+    useRef(null),
+    useRef(null),
+    useRef(null),
+  ];
 
   const handleChange = (index, value) => {
     if (!/^\d*$/.test(value)) return;
@@ -27,7 +34,7 @@ function VerifyOtpContent() {
     if (errors.otp) setErrors((prev) => ({ ...prev, otp: '' }));
 
     // Auto-advance to next input digit
-    if (value && index < 3) {
+    if (value && index < 5) {
       inputRefs[index + 1].current?.focus();
     }
   };
@@ -38,6 +45,17 @@ function VerifyOtpContent() {
     }
   };
 
+  const handlePaste = (e) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData('text').trim();
+    if (/^\d{6}$/.test(pastedData)) {
+      const digits = pastedData.split('');
+      setOtp(digits);
+      if (errors.otp) setErrors((prev) => ({ ...prev, otp: '' }));
+      inputRefs[5].current?.focus();
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrors({});
@@ -45,8 +63,8 @@ function VerifyOtpContent() {
     const newErrors = {};
     const fullOtp = otp.join('');
 
-    if (fullOtp.length < 4) {
-      newErrors.otp = 'Please enter the complete 4-digit code.';
+    if (fullOtp.length < 6) {
+      newErrors.otp = 'Please enter the complete 6-digit code.';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -92,15 +110,15 @@ function VerifyOtpContent() {
                 Verify <span className="text-gradient-stakelab">OTP</span>
               </h1>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Enter the 4-digit code sent to your email.
+                Enter the 6-digit code sent to your email.
               </p>
             </div>
 
             {/* OTP Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* 4-Digit Input Boxes */}
+              {/* 6-Digit Input Boxes */}
               <div>
-                <div className="flex justify-center gap-3 my-4">
+                <div className="flex justify-center gap-2 sm:gap-3 my-4">
                   {otp.map((digit, idx) => (
                     <input
                       key={idx}
@@ -111,12 +129,16 @@ function VerifyOtpContent() {
                       value={digit}
                       onChange={(e) => handleChange(idx, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(idx, e)}
-                      className={`w-14 h-14 text-center text-xl font-bold font-righteous bg-[#0c1424] outline-none focus:outline-none rounded-xl text-white transition-all shadow-inner ${
+                      onPaste={handlePaste}
+                      className={`w-11 h-12 sm:w-12 sm:h-14 text-center text-lg sm:text-xl font-bold font-righteous bg-[#0c1424] outline-none focus:outline-none rounded-xl text-white transition-all shadow-inner ${
                         errors.otp ? 'border border-red-500/80 focus:ring-2 focus:ring-red-500' : 'border-0 focus:ring-2 focus:ring-[#0085d0]'
                       }`}
                     />
                   ))}
-                </div>  
+                </div>
+                {errors.otp && (
+                  <p className="text-red-400 text-xs mt-2 font-medium">{errors.otp}</p>
+                )}
               </div>
 
               {/* Submit Button */}

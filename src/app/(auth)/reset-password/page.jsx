@@ -13,7 +13,9 @@ function ResetPasswordContent() {
   const { resetPassword: submitResetPassword } = useAuth();
 
   const emailParam = searchParams.get('email') || '';
+  const otpParam = searchParams.get('otp') || '';
   const [email, setEmail] = useState(emailParam);
+  const [otp, setOtp] = useState(otpParam);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -27,6 +29,11 @@ function ResetPasswordContent() {
 
     const newErrors = {};
 
+    const cleanOtp = String(otp || otpParam).trim();
+    if (!cleanOtp) {
+      newErrors.form = 'Verification code is missing. Please enter the code or start password reset again.';
+    }
+
     if (newPassword !== confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match. Please verify both passwords.';
     }
@@ -38,7 +45,7 @@ function ResetPasswordContent() {
 
     setSubmitting(true);
     try {
-      const res = await submitResetPassword(email, newPassword);
+      const res = await submitResetPassword(email, newPassword, cleanOtp);
       if (res && res.success) {
         setTimeout(() => {
           router.push('/login?verified=true');
@@ -77,6 +84,24 @@ function ResetPasswordContent() {
 
             {/* Reset Password Form */}
             <form onSubmit={handleSubmit} className="space-y-5">
+              {!otpParam && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                    Verification Code (OTP)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={otp}
+                    onChange={(e) => {
+                      setOtp(e.target.value);
+                      if (errors.form) setErrors({});
+                    }}
+                    placeholder="Enter 6-digit OTP code"
+                    className="w-full h-12 bg-[#0c1424] border-0 outline-none focus:outline-none rounded-md px-4 text-white placeholder-slate-500 font-sans text-sm focus:ring-1 focus:ring-[#0085d0] transition-all shadow-inner"
+                  />
+                </div>
+              )}
               {/* New Password Input */}
               <div>
                 <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">

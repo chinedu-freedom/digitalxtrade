@@ -140,9 +140,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const resetPassword = async (email, password) => {
+  const resetPassword = async (email, password, otp) => {
     try {
-      const res = await api.post('/auth/reset-password', { email, password });
+      const res = await api.post('/auth/reset-password', { email, password, otp });
       if (res.data.success) {
         toast.success(res.data.message || 'Password reset successfully! Please login.');
         return { success: true, message: res.data.message };
