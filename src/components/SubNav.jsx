@@ -1,15 +1,60 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
+import { getApiUrl } from '../lib/api';
 
 export default function SubNav({ activeTab = 'ACCOUNT', adminNote, isNested = false }) {
   const { user, logout } = useAuth();
+  const [broadcastNotices, setBroadcastNotices] = useState([]);
 
-  const noteText = (adminNote !== undefined && adminNote !== null && adminNote !== '')
+  useEffect(() => {
+    let mounted = true;
+    const fetchBroadcastNotices = async () => {
+      try {
+        const res = await fetch(getApiUrl('/user-notices'));
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = data?.notices || data?.data || [];
+        if (!Array.isArray(list) || !mounted) return;
+
+        const now = Date.now();
+        const uname = (user?.username || '').toLowerCase();
+        const uemail = (user?.email || '').toLowerCase();
+
+        const active = list
+          .filter((n) => {
+            if (n.status && String(n.status).toLowerCase() !== 'active') return false;
+            const expDays = parseInt(n.expiresInDays || '0', 10);
+            if (expDays > 0 && n.createdAt) {
+              const expMs = new Date(n.createdAt).getTime() + expDays * 86400000;
+              if (now > expMs) return false;
+            }
+            const target = String(n.targetUsers || 'All Users').toLowerCase().trim();
+            if (!target || target === 'all' || target === 'all users') return true;
+            return (uname && target.includes(uname)) || (uemail && target.includes(uemail));
+          })
+          .map((n) => (n.title ? `${n.title}: ${n.content}` : n.content))
+          .filter(Boolean);
+
+        setBroadcastNotices(active);
+      } catch {
+        // Ignore network errors for optional notice ticker
+      }
+    };
+
+    fetchBroadcastNotices();
+    return () => {
+      mounted = false;
+    };
+  }, [user?.username, user?.email]);
+
+  const personalNote = (adminNote !== undefined && adminNote !== null && adminNote !== '')
     ? adminNote
     : (user?.adminNote || user?.admin_note || '');
+
+  const noteText = [personalNote, ...broadcastNotices].filter(Boolean).join('   •   ');
 
   const navItems = [
     { label: 'ACCOUNT', path: '/dashboard' },
