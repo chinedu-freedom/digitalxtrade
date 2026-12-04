@@ -367,6 +367,14 @@ export default function MakeDepositPage() {
 
       if (paymentType === 'balance') {
         if (data.user && setUser) setUser(prev => ({ ...prev, ...data.user }));
+        if (data.user) {
+          setFetchedBalances({
+            bitcoin: Number(data.user.btcBalance ?? 0),
+            usdt_trc20: Number(data.user.usdtTrc20Balance ?? 0),
+            usdt_bep20: Number(data.user.usdtBep20Balance ?? 0),
+            litecoin: Number(data.user.ltcBalance ?? 0),
+          });
+        }
         const remaining = data.newBalance !== undefined ? data.newBalance : Math.max(0, availableFunds - amountNum);
         setAccountBalance(remaining);
         if (fetchUser) fetchUser();

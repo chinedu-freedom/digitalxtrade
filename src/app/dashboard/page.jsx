@@ -161,20 +161,8 @@ function DashboardContent() {
                   Welcome, <span className="font-semibold text-slate-900">{username}</span>
                 </h2>
 
-                <div className="text-3xl sm:text-4xl font-extrabold text-[#0085d0] tracking-tight">
-                  Total Balance <span className="text-[#0085d0] font-black">${parseFloat(user.balance || 0).toFixed(2)}</span>
-                </div>
-
-                {/* Separate Deposit & Profit Balance Units */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 max-w-lg">
-                  <div className="bg-blue-50/80 border border-blue-100 rounded-lg p-3.5 flex items-center justify-between shadow-2xs">
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Deposit Balance</div>
-                      <div className="text-xl font-extrabold text-slate-900">${parseFloat(user.depositBalance || user.deposit_balance || 0).toFixed(2)}</div>
-                    </div>
-                    <span className="text-xs font-bold px-2.5 py-1 bg-blue-100 text-blue-700 rounded-md">Capital</span>
-                  </div>
-
+                {/* Profit Balance Card */}
+                <div className="grid grid-cols-1 gap-3 pt-2 max-w-xs">
                   <div className="bg-emerald-50/80 border border-emerald-100 rounded-lg p-3.5 flex items-center justify-between shadow-2xs">
                     <div>
                       <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Profit Balance</div>
