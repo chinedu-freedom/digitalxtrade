@@ -161,14 +161,14 @@ function DashboardContent() {
                   Welcome, <span className="font-semibold text-slate-900">{username}</span>
                 </h2>
 
-                {/* Profit Balance Card */}
+                {/* Account Balance Card */}
                 <div className="grid grid-cols-1 gap-3 pt-2 max-w-xs">
                   <div className="bg-emerald-50/80 border border-emerald-100 rounded-lg p-3.5 flex items-center justify-between shadow-2xs">
                     <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Profit Balance</div>
-                      <div className="text-xl font-extrabold text-emerald-600">${parseFloat(user.profitBalance || user.profit_balance || 0).toFixed(2)}</div>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Account Balance</div>
+                      <div className="text-xl font-extrabold text-emerald-600">${parseFloat(user.balance ?? user.profitBalance ?? user.profit_balance ?? 0).toFixed(2)}</div>
                     </div>
-                    <span className="text-xs font-bold px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-md">Earnings</span>
+                    <span className="text-xs font-bold px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-md">Available</span>
                   </div>
                 </div>
 

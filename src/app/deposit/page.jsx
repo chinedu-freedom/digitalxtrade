@@ -93,13 +93,8 @@ export default function MakeDepositPage() {
   // Sync accountBalance when user is loaded from AuthContext
   useEffect(() => {
     if (user) {
-      const totalUserBal = Math.max(
-        Number(user.balance || 0),
-        Number(user.profitBalance || user.profit_balance || 0) + Number(user.depositBalance || user.deposit_balance || 0)
-      );
-      if (totalUserBal > 0) {
-        setAccountBalance(totalUserBal);
-      }
+      const totalUserBal = Number(user.balance ?? user.profitBalance ?? user.profit_balance ?? 0);
+      setAccountBalance(totalUserBal);
     }
   }, [user]);
 
@@ -117,12 +112,9 @@ export default function MakeDepositPage() {
         if (response.ok) {
           const data = await response.json();
           if (isMounted && data.success) {
-            const fetchedAccBal = Number(data.accountBalance || 0);
-            const fallbackUserBal = Math.max(
-              Number(user?.balance || 0),
-              Number(user?.profitBalance || user?.profit_balance || 0) + Number(user?.depositBalance || user?.deposit_balance || 0)
-            );
-            const finalAccBal = fetchedAccBal > 0 ? fetchedAccBal : fallbackUserBal;
+            const fetchedAccBal = Number(data.accountBalance ?? 0);
+            const fallbackUserBal = Number(user?.balance ?? 0);
+            const finalAccBal = data.accountBalance !== undefined ? fetchedAccBal : fallbackUserBal;
             setAccountBalance(finalAccBal);
 
             if (data.userBalances) {
@@ -217,12 +209,6 @@ export default function MakeDepositPage() {
   }, [depositInvoice, paymentConfirmed]);
 
   // Active processors merged with backend company wallets and distinct crypto balances
-  const effectiveTotal = Math.max(
-    accountBalance,
-    Number(user?.balance ?? 0),
-    Number(user?.profitBalance ?? user?.profit_balance ?? 0) + Number(user?.depositBalance ?? user?.deposit_balance ?? 0)
-  );
-
   const activeProcessors = processors.map(proc => {
     let procBal = 0;
     if (fetchedBalances && fetchedBalances[proc.id] !== undefined) {
@@ -232,15 +218,7 @@ export default function MakeDepositPage() {
       else if (proc.id === 'usdt_trc20') procBal = Number(user?.usdtTrc20Balance ?? 0);
       else if (proc.id === 'usdt_bep20') procBal = Number(user?.usdtBep20Balance ?? 0);
       else if (proc.id === 'litecoin') procBal = Number(user?.ltcBalance ?? 0);
-      else procBal = effectiveTotal;
-    }
-
-    if (procBal === 0 && effectiveTotal > 0 && proc.id === 'usdt_trc20') {
-      const totalCrypto = Number(fetchedBalances?.bitcoin ?? user?.btcBalance ?? 0) +
-                          Number(fetchedBalances?.usdt_trc20 ?? user?.usdtTrc20Balance ?? 0) +
-                          Number(fetchedBalances?.usdt_bep20 ?? user?.usdtBep20Balance ?? 0) +
-                          Number(fetchedBalances?.litecoin ?? user?.ltcBalance ?? 0);
-      if (totalCrypto === 0) procBal = effectiveTotal;
+      else procBal = accountBalance;
     }
 
     if (fetchedWallets && fetchedWallets[proc.id]) {
@@ -313,9 +291,8 @@ export default function MakeDepositPage() {
     }
 
     const specificBal = Number(selectedProcessor?.balance ?? 0);
-    const availableFunds = Math.max(specificBal, effectiveTotal);
-    if (paymentType === 'balance' && amountNum > availableFunds) {
-      toast.error(`Insufficient balance ($${availableFunds.toFixed(2)}). You requested $${amountNum.toFixed(2)}. Please choose Topup or select a currency with sufficient funds.`);
+    if (paymentType === 'balance' && amountNum > specificBal) {
+      toast.error(`Insufficient ${selectedProcessor.name.replace(':', '')} balance ($${specificBal.toFixed(2)}). You requested $${amountNum.toFixed(2)}. Please choose Topup or select a currency with sufficient funds.`);
       return;
     }
 
@@ -375,7 +352,7 @@ export default function MakeDepositPage() {
             litecoin: Number(data.user.ltcBalance ?? 0),
           });
         }
-        const remaining = data.newBalance !== undefined ? data.newBalance : Math.max(0, availableFunds - amountNum);
+        const remaining = data.newBalance !== undefined ? data.newBalance : Math.max(0, accountBalance - amountNum);
         setAccountBalance(remaining);
         if (fetchUser) fetchUser();
         else if (refreshUser) refreshUser();

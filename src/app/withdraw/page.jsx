@@ -29,6 +29,8 @@ export default function WithdrawFundsPage() {
   const { user } = useAuth();
   const walletType = 'profit';
   const [accountBalance, setAccountBalance] = useState(0.00);
+  const [totalAccountBalance, setTotalAccountBalance] = useState(0.00);
+  const [hasInvested, setHasInvested] = useState(true);
   const [pendingWithdrawals, setPendingWithdrawals] = useState(0.00);
   const [maxDailyLimit, setMaxDailyLimit] = useState(50000);
   const [selectedCurrencyId, setSelectedCurrencyId] = useState('bitcoin');
@@ -106,6 +108,8 @@ export default function WithdrawFundsPage() {
       if (res && res.data) {
         const d = res.data.data || res.data;
         if (d.accountBalance !== undefined) setAccountBalance(parseFloat(d.accountBalance));
+        if (d.totalBalance !== undefined) setTotalAccountBalance(parseFloat(d.totalBalance));
+        if (d.hasInvested !== undefined) setHasInvested(Boolean(d.hasInvested));
         if (d.pendingWithdrawals !== undefined) setPendingWithdrawals(parseFloat(d.pendingWithdrawals));
         if (d.maxDailyWithdraw !== undefined) setMaxDailyLimit(parseFloat(d.maxDailyWithdraw));
         if (d.payoutCharge !== undefined) setFeePercent(parseFloat(d.payoutCharge));
@@ -117,7 +121,10 @@ export default function WithdrawFundsPage() {
           const u = res.data.user;
           const totalBal = parseFloat(u.balance || 0);
           const totalPending = parseFloat(u.pending_withdrawals || 0);
-          setAccountBalance(totalBal);
+          const invested = Boolean(u.hasInvested);
+          setTotalAccountBalance(totalBal);
+          setHasInvested(invested);
+          setAccountBalance(invested ? totalBal : 0);
           setPendingWithdrawals(totalPending);
         }
       }
@@ -179,8 +186,13 @@ export default function WithdrawFundsPage() {
       return;
     }
 
+    if (!hasInvested) {
+      toast.error('Withdrawals require at least one active or completed investment on the platform.');
+      return;
+    }
+
     if (amountNum > selectedCurrency.available) {
-      toast.error(`Insufficient balance in ${selectedCurrency.name}. You have ${selectedCurrency.available.toFixed(2)} available.`);
+      toast.error(`Insufficient balance in ${selectedCurrency.name}. You have $${selectedCurrency.available.toFixed(2)} available.`);
       return;
     }
 
@@ -232,7 +244,7 @@ export default function WithdrawFundsPage() {
             <div className="space-y-1 text-sm text-slate-800 font-medium">
               <div className="flex items-center gap-1.5">
                 <span className="text-[#0085d0] font-black text-base select-none">&gt;</span>
-                <span>Withdrawable Profit Balance: <strong>${accountBalance.toFixed(2)}</strong></span>
+                <span>Withdrawable Balance: <strong>${accountBalance.toFixed(2)}</strong></span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-[#0085d0] font-black text-base select-none">&gt;</span>
@@ -361,11 +373,16 @@ export default function WithdrawFundsPage() {
 
             {/* ELIGIBILITY STATUS MSG */}
             <div className="bg-slate-50 border border-slate-200 rounded p-3 text-xs sm:text-sm font-medium">
-              {accountBalance <= 0 ? (
-                <p className="text-slate-700">You have no withdrawable profit earnings at this time.</p>
+              {!hasInvested ? (
+                <p className="text-amber-700 font-semibold">
+                  Withdrawals are locked until you make at least one investment on the platform.
+                  {totalAccountBalance > 0 ? ` Your current balance ($${totalAccountBalance.toFixed(2)}) can be used to invest on the Deposit page.` : ''}
+                </p>
+              ) : accountBalance <= 0 ? (
+                <p className="text-slate-700">You have no withdrawable balance at this time.</p>
               ) : (
                 <p className="text-emerald-700 font-semibold">
-                  You have ${accountBalance.toFixed(2)} in profit earnings eligible for immediate withdrawal.
+                  You have ${accountBalance.toFixed(2)} in your unified balance eligible for immediate withdrawal across your funded crypto wallets.
                 </p>
               )}
             </div>
@@ -423,7 +440,7 @@ export default function WithdrawFundsPage() {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                   <button
                     type="submit"
-                    disabled={isSubmitting || accountBalance <= 0}
+                    disabled={isSubmitting || !hasInvested || accountBalance <= 0}
                     className="w-full sm:flex-1 bg-[#0085d0] hover:bg-[#0072ce] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold py-3.5 px-6 rounded text-xs sm:text-sm tracking-wider uppercase transition-colors shadow-sm flex items-center justify-center cursor-pointer text-center"
                   >
                     {isSubmitting ? (
@@ -484,10 +501,10 @@ export default function WithdrawFundsPage() {
               </div>
               <ul className="text-xs text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
                 <li>
-                  <strong className="text-white">Profit Balance Payouts:</strong> Withdrawals are processed exclusively from your accrued profit earnings with a {feePercent}% platform fee.
+                  <strong className="text-white">Unified Balance Payouts:</strong> Withdrawals are processed from your available balance (earnings and returned capital) with a {feePercent}% platform fee.
                 </li>
                 <li>
-                  <strong className="text-white">Active Capital (Deposit Balance):</strong> Deposits remain allocated to active trading strategies and continue generating daily yields.
+                  <strong className="text-white">Investment Requirement:</strong> At least one active or completed investment on the platform is required before withdrawals are enabled.
                 </li>
                 <li>
                   <strong className="text-white">Processing Time:</strong> Automated processing dispatched within 1 - 60 minutes.
