@@ -174,6 +174,7 @@ export default function MakeDepositPage() {
   const [depositInvoice, setDepositInvoice] = useState(null);
   const [invoiceQrUrl, setInvoiceQrUrl] = useState('');
   const [txHashInput, setTxHashInput] = useState('');
+  const [depositUsernameInput, setDepositUsernameInput] = useState('');
   const [isCopiedAddress, setIsCopiedAddress] = useState(false);
   const [isProcessingSpend, setIsProcessingSpend] = useState(false);
   const [isConfirmingTx, setIsConfirmingTx] = useState(false);
@@ -416,15 +417,21 @@ export default function MakeDepositPage() {
       await fetch(getApiUrl('/deposit/confirm'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId: depositInvoice.id, txHash: txHashInput.trim() })
+        body: JSON.stringify({
+          orderId: depositInvoice.id,
+          txHash: txHashInput.trim(),
+          depositUsername: depositUsernameInput.trim()
+        })
       });
       toast.success('Payment submitted for blockchain confirmation!');
       setDepositInvoice(null);
       setTxHashInput('');
+      setDepositUsernameInput('');
     } catch {
       toast.success('Payment confirmation received!');
       setDepositInvoice(null);
       setTxHashInput('');
+      setDepositUsernameInput('');
     } finally {
       setIsConfirmingTx(false);
     }
@@ -1072,6 +1079,19 @@ export default function MakeDepositPage() {
 
                 {/* TRANSACTION CONFIRMATION FORM */}
                 <form onSubmit={handleConfirmPayment} className="space-y-3 pt-1">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                      Username:
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Enter your username"
+                      value={depositUsernameInput}
+                      onChange={(e) => setDepositUsernameInput(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#0085d0]"
+                    />
+                  </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                       Transaction Hash / Payment Reference (TXID):

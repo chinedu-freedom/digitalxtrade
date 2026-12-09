@@ -371,16 +371,36 @@ function DashboardContent() {
                           }
 
                           let prefixLabel = isPositive ? 'Deposit' : 'Withdrawal';
-                          if (rawType === 'ADMIN_CREDIT') prefixLabel = 'Admin Credit';
-                          else if (rawType === 'ADMIN_DEBIT') prefixLabel = 'Admin Debit';
+                          let badgeBg = isPositive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+
+                          if (rawType === 'ADMIN_CREDIT') {
+                            prefixLabel = 'Admin Credit';
+                            badgeBg = 'bg-blue-100 text-blue-800';
+                          } else if (rawType === 'ADMIN_DEBIT') {
+                            prefixLabel = 'Admin Debit';
+                            badgeBg = 'bg-rose-100 text-rose-800';
+                          } else if (rawType === 'STAKE') {
+                            prefixLabel = 'Staking';
+                            badgeBg = 'bg-purple-100 text-purple-800';
+                          } else if (rawType === 'STAKE_PROFIT' || rawType === 'PROFIT' || rawType === 'YIELD') {
+                            prefixLabel = 'Yield';
+                            badgeBg = 'bg-emerald-100 text-emerald-800';
+                          } else if (rawType === 'STAKE_CANCEL' || rawType === 'CAPITAL_RETURN') {
+                            prefixLabel = 'Return';
+                            badgeBg = 'bg-cyan-100 text-cyan-800';
+                          } else if (rawType === 'BONUS') {
+                            prefixLabel = 'Bonus';
+                            badgeBg = 'bg-amber-100 text-amber-800';
+                          } else if (rawType.includes('COMMISSION') || rawType.includes('REFERRAL')) {
+                            prefixLabel = 'Commission';
+                            badgeBg = 'bg-teal-100 text-teal-800';
+                          }
 
                           return (
                             <tr key={trx.id} className="hover:bg-slate-50/70 transition-colors">
                               <td className="py-3.5 px-4 space-y-1 align-top border-r border-slate-200">
                                 <div className="flex items-center gap-2">
-                                  <span className={`px-2 py-0.5 rounded text-[11px] font-extrabold uppercase tracking-wider ${
-                                    isPositive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                                  }`}>
+                                  <span className={`px-2 py-0.5 rounded text-[11px] font-extrabold uppercase tracking-wider ${badgeBg}`}>
                                     {prefixLabel}
                                   </span>
                                   <span className="font-mono text-xs text-slate-500">
